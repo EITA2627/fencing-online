@@ -34,11 +34,11 @@ button.go{background:var(--grn);border-color:var(--grn);color:#062014}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 #bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
 #status{flex:1 1 220px;color:var(--mut);font-size:15px}
-#pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"b f p g" "b f a a";gap:8px;padding-top:8px}
+#pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"b f p g" "b f a a";gap:6px;padding-top:8px}
 #pad.flip{grid-template-areas:"f b p g" "f b a a"}
 #pad [data-k=B]{grid-area:b}#pad [data-k=F]{grid-area:f}#pad [data-k=P]{grid-area:p}#pad [data-k=G]{grid-area:g}#pad [data-k=A]{grid-area:a}
-#pad button{min-height:clamp(72px,11vh,112px);padding:0 4px;white-space:nowrap;font-size:clamp(15px,4.3vw,24px);border-radius:16px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#pad small{font-size:13px;font-weight:400;opacity:.8}
+#pad button{min-height:clamp(96px,16vh,150px);padding:0 4px;white-space:nowrap;font-size:clamp(17px,5vw,28px);border-radius:16px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#pad small{font-size:clamp(12px,3.4vw,15px);font-weight:400;opacity:.8}
 #pad button:active{transform:scale(.97)}
 #pad .atk{background:var(--red);border-color:var(--red);color:#fff}
 #pad .atk:hover{background:#ff5a5a}
@@ -50,7 +50,7 @@ body.play main{height:100vh;height:100dvh;display:flex;flex-direction:column;pad
 body.play #bar{order:-1;padding:0 0 6px;flex-wrap:nowrap}
 body.play #bar button{min-height:40px}
 body.play #status{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.play #stage{flex:1 1 auto;min-height:180px}
+body.play #stage{flex:1 1 auto;min-height:200px}
 body.play canvas{position:absolute;inset:0;height:100%!important}
 body.play .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,390px);margin:0}
 #how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;padding-top:18px;border-top:1px solid var(--line);margin-top:8px}
