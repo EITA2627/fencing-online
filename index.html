@@ -134,7 +134,7 @@ window.P2PRoom={join(name){return new Promise((resolve,reject)=>{
 {
 const $=i=>document.getElementById(i);
 const cv=$('cv'),cx=cv.getContext('2d');
-const T={wind:300,ext:170,rec:400,par:260,pcd:500,stun:750,step:220};
+const T={wind:300,ext:170,rec:400,par:320,pcd:420,stun:750,step:220};
 const STEP=.45,HALF=.25,MIND=.7,LIM=6.5,WIN=5,LOCK=160;
 const PH=['idle','wind','ext','rec','par','pcd','stun','mar','rom'];
 const COL=['#ff4040','#2ee07f'];
@@ -145,7 +145,7 @@ let keys={},pT={G:-1e9,A:-1e9,P:-1e9,F:-1e9,B:-1e9,L:-1e9,R:-1e9},prevNow=0,camX
 
 function mk(side,name){const d=side?-1:1;return{side,dir:d,x:-2*d,dx:-2*d,ph:'idle',k:'t',t0:0,aid:0,off:0,tip:0,tmax:0,rcv:0,parA:0,handled:0,stunA:0,rip:-1e9,name,m:0,want:0}}
 const LG=f=>f.k==='f';
-const DUR={t:{wind:150,ext:90,rec:200,stun:500},f:{wind:380,ext:170,rec:700,stun:1050}};
+const DUR={t:{wind:175,ext:90,rec:200,stun:550},f:{wind:380,ext:170,rec:700,stun:1050}};
 const D=(f,ph)=>DUR[LG(f)?'f':'t'][ph];
 function set(f,ph,now){f.ph=ph;f.t0=now}
 function home(f){f.x=f.dx=-2*f.dir;f.ph='idle';f.off=0;pose(f,0)}
