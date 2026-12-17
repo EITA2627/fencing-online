@@ -87,7 +87,8 @@ kbd{font:600 13px Oswald,sans-serif;background:#232833;border:1px solid var(--li
     <li>パソコンなら <kbd>←</kbd><kbd>→</kbd> で移動、<kbd>J</kbd>/<kbd>Space</kbd> で突き、<kbd>L</kbd> でファント、<kbd>K</kbd>/<kbd>F</kbd> で受け</li></ul></div>
   <div><h3>ルール</h3><ul>
     <li>剣先が相手に届けば1本。先に5本取ったら勝ち</li>
-    <li>届く距離は突きがおよそ1.8m、ファントがおよそ2.5m。むやみに受けるとスキができる</li>
+    <li>届く距離は突きがおよそ1.8m、ファントがおよそ2.4m。むやみに受けるとスキができる</li>
+    <li>ファントは外すと体が伸びたまま約0.4秒止まり、受けられると約1秒固まる。そこを突き返すチャンス</li>
     <li>同時に突き合うと両方に1本</li></ul></div>
   <div><h3>オンライン対戦のしかた</h3><ul>
     <li>「部屋を作る」でコードが出るので、相手に伝える</li>
@@ -143,16 +144,16 @@ let keys={},pT={G:-1e9,A:-1e9,P:-1e9,F:-1e9,B:-1e9,L:-1e9,R:-1e9},prevNow=0,camX
 
 function mk(side,name){const d=side?-1:1;return{side,dir:d,x:-2*d,dx:-2*d,ph:'idle',k:'t',t0:0,aid:0,off:0,tip:0,tmax:0,rcv:0,parA:0,handled:0,stunA:0,rip:-1e9,name,m:0,want:0}}
 const LG=f=>f.k==='f';
-const DUR={t:{wind:220,ext:120,rec:250},f:{wind:300,ext:170,rec:450}};
+const DUR={t:{wind:220,ext:120,rec:250,stun:750},f:{wind:380,ext:170,rec:700,stun:1050}};
 const D=(f,ph)=>DUR[LG(f)?'f':'t'][ph];
 function set(f,ph,now){f.ph=ph;f.t0=now}
 function home(f){f.x=f.dx=-2*f.dir;f.ph='idle';f.off=0;pose(f,0)}
 function pose(f,now){
   const el=now-f.t0;let off=0,R=1.1;
   if(f.ph==='wind')R=.7;
-  else if(f.ph==='ext'){const p=Math.min(1,el/D(f,'ext'));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.75:.5)*p}
-  else if(f.ph==='rec'){const p=1-Math.min(1,el/D(f,'rec'));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.75:.5)*p}
-  else if(f.ph==='stun'){const p=1-Math.min(1,el/T.stun);off=.3*p;R=.9}
+  else if(f.ph==='ext'){const p=Math.min(1,el/D(f,'ext'));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.6:.5)*p}
+  else if(f.ph==='rec'){const d=D(f,'rec'),h=LG(f)?d*.55:0,p=1-Math.min(1,Math.max(0,el-h)/(d-h));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.6:.5)*p}
+  else if(f.ph==='stun'){const p=1-Math.min(1,el/D(f,'stun'));off=.3*p;R=.9}
   else if(f.ph==='par')R=.8;
   f.off=off;f.tip=f.x+f.dir*(off+R);
 }
@@ -163,7 +164,7 @@ function step(f,inp,o,now,dt,frozen){
   else if(f.ph==='rec'&&el>=D(f,'rec'))set(f,'idle',now);
   else if(f.ph==='par'&&el>=T.par)set(f,'pcd',now);
   else if(f.ph==='pcd'&&el>=T.pcd)set(f,'idle',now);
-  else if(f.ph==='stun'&&el>=T.stun)set(f,'idle',now);
+  else if(f.ph==='stun'&&el>=D(f,'stun'))set(f,'idle',now);
   if(f.ph==='mar'||f.ph==='rom'){
     const p=Math.min(1,el/T.step);f.x=f.sx+f.sd*STEP*(1-(1-p)**2);
     if(p>=1)set(f,'idle',now);
@@ -182,7 +183,7 @@ function step(f,inp,o,now,dt,frozen){
 function defend(f,a,now,canScore){
   if(!a||!a.aid||a.aid===f.handled||(a.ph!=='ext'&&a.ph!=='rec'))return;
   const bx=f.x+f.dir*f.off;
-  if(a.dir*(a.tmax-bx)<-HALF)return;
+  if(a.dir*(a.tmax-bx)<-HALF){if(a.ph==='rec')f.handled=a.aid;return}
   f.handled=a.aid;
   if(f.ph==='par'){f.parA=a.aid;set(f,'idle',now);f.rip=now}
   else if(canScore)f.rcv++;
