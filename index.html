@@ -73,7 +73,7 @@ kbd{font:600 13px Oswald,sans-serif;background:#232833;border:1px solid var(--li
   <button data-k="B" class="ft">ロンペ<small>下がる</small></button>
   <button data-k="F" class="ft">マルシェ<small>前へ</small></button>
   <button data-k="P">受け<small>突きをはじく</small></button>
-  <button data-k="A" class="atk">突き<small>近い・速い</small></button>
+  <button data-k="A" class="atk">突き<small>速い・受けられにくい</small></button>
   <button data-k="G" class="atk lun">ファント<small>遠くまで届く</small></button>
 </div>
 <div id="bar"><span id="status">ロビー</span><button id="copy" hidden>コードをコピー</button><button id="leave" hidden>退出</button></div>
@@ -87,7 +87,7 @@ kbd{font:600 13px Oswald,sans-serif;background:#232833;border:1px solid var(--li
     <li>パソコンなら <kbd>←</kbd><kbd>→</kbd> で移動、<kbd>J</kbd>/<kbd>Space</kbd> で突き、<kbd>L</kbd> でファント、<kbd>K</kbd>/<kbd>F</kbd> で受け</li></ul></div>
   <div><h3>ルール</h3><ul>
     <li>剣先が相手に届けば1本。先に5本取ったら勝ち</li>
-    <li>届く距離は突きがおよそ1.8m、ファントがおよそ2.4m。むやみに受けるとスキができる</li>
+    <li>届く距離は突きがおよそ2.0m、ファントがおよそ2.4m。むやみに受けるとスキができる</li>
     <li>ファントは外すと体が伸びたまま約0.4秒止まり、受けられると約1秒固まる。そこを突き返すチャンス</li>
     <li>同時に突き合うと両方に1本</li></ul></div>
   <div><h3>オンライン対戦のしかた</h3><ul>
@@ -144,15 +144,15 @@ let keys={},pT={G:-1e9,A:-1e9,P:-1e9,F:-1e9,B:-1e9,L:-1e9,R:-1e9},prevNow=0,camX
 
 function mk(side,name){const d=side?-1:1;return{side,dir:d,x:-2*d,dx:-2*d,ph:'idle',k:'t',t0:0,aid:0,off:0,tip:0,tmax:0,rcv:0,parA:0,handled:0,stunA:0,rip:-1e9,name,m:0,want:0}}
 const LG=f=>f.k==='f';
-const DUR={t:{wind:220,ext:120,rec:250,stun:750},f:{wind:380,ext:170,rec:700,stun:1050}};
+const DUR={t:{wind:150,ext:90,rec:200,stun:500},f:{wind:380,ext:170,rec:700,stun:1050}};
 const D=(f,ph)=>DUR[LG(f)?'f':'t'][ph];
 function set(f,ph,now){f.ph=ph;f.t0=now}
 function home(f){f.x=f.dx=-2*f.dir;f.ph='idle';f.off=0;pose(f,0)}
 function pose(f,now){
   const el=now-f.t0;let off=0,R=1.1;
   if(f.ph==='wind')R=.7;
-  else if(f.ph==='ext'){const p=Math.min(1,el/D(f,'ext'));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.6:.5)*p}
-  else if(f.ph==='rec'){const d=D(f,'rec'),h=LG(f)?d*.55:0,p=1-Math.min(1,Math.max(0,el-h)/(d-h));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.6:.5)*p}
+  else if(f.ph==='ext'){const p=Math.min(1,el/D(f,'ext'));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.6:.65)*p}
+  else if(f.ph==='rec'){const d=D(f,'rec'),h=LG(f)?d*.55:0,p=1-Math.min(1,Math.max(0,el-h)/(d-h));off=(LG(f)?.45:0)*p;R=1.1+(LG(f)?.6:.65)*p}
   else if(f.ph==='stun'){const p=1-Math.min(1,el/D(f,'stun'));off=.3*p;R=.9}
   else if(f.ph==='par')R=.8;
   f.off=off;f.tip=f.x+f.dir*(off+R);
@@ -214,7 +214,7 @@ function ai(c,o,now,lv){
       else if(r<.65&&!wall)inp.back=1;
     }
   }
-  if(inp.atk&&gap>1.8){inp.atk=0;inp.lun=1}
+  if(inp.atk&&gap>2){inp.atk=0;inp.lun=1}
   return inp;
 }
 function myInput(now,f){
