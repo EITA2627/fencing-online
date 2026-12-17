@@ -116,17 +116,18 @@ window.P2PRoom={join(name){return new Promise((resolve,reject)=>{
     c.on('error',()=>{});};
   const api={name,presence:async p=>{Object.assign(me,p)},peers:list,
     leave:async()=>{clearInterval(timer);send({id:myId,gone:1,p:{}});setTimeout(()=>{try{peer.destroy()}catch(e){}},200)}};
+  const fail=code=>{if(done)return;done=true;try{peer.destroy()}catch(e){};reject({code})};
   const ready=()=>{if(done)return;done=true;timer=setInterval(()=>{if(myId)send({id:myId,p:me})},40);resolve(api)};
   const asClient=()=>{
     peer=new Peer();
     peer.on('open',id=>{myId=id;const c=peer.connect(hid,{serialization:'json'});
       c.on('open',()=>{wire(c);ready()});});
-    peer.on('error',e=>{if(!done)reject({code:e.type||'error'})});
-    setTimeout(()=>{if(!done)reject({code:'timeout'})},12000);
+    peer.on('error',e=>fail(e.type||'error'));
+    setTimeout(()=>fail('timeout'),12000);
   };
   peer=new Peer(hid);
   peer.on('open',id=>{myId=id;host=true;peer.on('connection',c=>c.on('open',()=>wire(c)));ready()});
-  peer.on('error',e=>{if(!done&&e.type==='unavailable-id'){try{peer.destroy()}catch(x){};asClient()}else if(!done)reject({code:e.type||'error'})});
+  peer.on('error',e=>{if(!done&&e.type==='unavailable-id'){try{peer.destroy()}catch(x){};asClient()}else fail(e.type||'error')});
 })}};
 </script>
 <script>
@@ -292,11 +293,20 @@ function getName(){const n=$('name').value.trim().slice(0,12);return n||'剣士'
 function saveName(){try{localStorage.setItem('fence-name',$('name').value)}catch(e){}}
 const ABC='abcdefghjkmnpqrstuvwxyz23456789';
 function genCode(){let s='';for(let i=0;i<4;i++)s+=ABC[Math.random()*ABC.length|0];return s}
+let joining=false;
+const lock=b=>{for(const i of['create','join','cpu'])$(i).disabled=b};
 async function joinRoom(code){
+  if(joining)return;
   saveName();
   if(!room){$('net').textContent=roomTried?'オンライン接続が使えないため、CPUと練習のみ遊べます。':'まだ接続中です。少し待ってからもう一度押してください。';return}
   $('net').textContent='部屋に入っています…（最大10秒ほど）';
-  try{named=await room.join('fence-'+code)}catch(e){$('net').textContent='部屋に入れませんでした（'+(e&&e.code||'error')+'）';return}
+  joining=true;lock(true);
+  if(named){named.leave().catch(()=>{});named=null}
+  let r=null;
+  try{r=await room.join('fence-'+code)}catch(e){$('net').textContent='部屋に入れませんでした（'+(e&&e.code||'error')+'）'}
+  joining=false;lock(false);
+  if(!r)return;
+  named=r;
   newGame('online',{code,j:Date.now(),pair:''});
   G.me=mk(0,getName());
   $('lobby').hidden=true;$('leave').hidden=false;$('copy').hidden=false;$('net').textContent='';
@@ -346,7 +356,7 @@ function online(now,dt){
   regarde();
   let s;
   if(players.length<2)s=`部屋コード「${G.code}」— 相手の参加を待っています`;
-  else if(mi<0)s=`部屋「${G.code}」を観戦中`;
+  else if(mi<0)s=`部屋「${G.code}」は2人そろっているので観戦中`;
   else s=`部屋「${G.code}」 ${G.L.name} 対 ${G.R.name}`;
   setStatus(s);
 }
